@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Словники в Python — навчальний застосунок</title>
+<style>
+:root{--p:#5b2a9e;--p2:#7e4fd0;--l:#ede5fb;--l2:#f7f3fe;--ac:#ff8a3d;--ok:#1f9d63;--bad:#d64545;--tx:#22163a;--mu:#5f5478}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.6 "Segoe UI",system-ui,sans-serif;color:var(--tx);background:linear-gradient(160deg,#f3ecff,#fff 40%)}
+header{background:linear-gradient(120deg,var(--p),var(--p2));color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.5rem}header small{opacity:.85}
+.prog{height:10px;background:rgba(255,255,255,.3);border-radius:9px;margin-top:10px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ac);transition:width .4s}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;background:var(--l);position:sticky;top:0;z-index:5}
+nav button{border:0;background:#fff;color:var(--p);padding:8px 12px;border-radius:20px;font-size:.9rem;cursor:pointer;font-weight:600}
+nav button.on{background:var(--p);color:#fff}nav button.dn::after{content:" ✓";color:var(--ok)}nav button.on.dn::after{color:#9fffc8}
+main{max-width:1000px;margin:0 auto;padding:20px 14px 60px}
+h2{color:var(--p);margin-top:0}h3{color:var(--p2);margin:.2em 0}
+.card{background:#fff;border-radius:18px;padding:18px;box-shadow:0 6px 20px rgba(91,42,158,.12);margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid .card{margin:0}
+.fact{border-top:6px solid var(--ac)}.fact b{font-size:2rem;display:block}
+button.b,.b{background:var(--p);color:#fff;border:0;border-radius:12px;padding:10px 16px;font-size:1rem;cursor:pointer;margin:3px}
+.b.s{background:var(--l);color:var(--p)}.b.g{background:var(--ok)}.b.r{background:var(--bad)}.b.o{background:var(--ac)}
+.b:disabled{opacity:.45;cursor:not-allowed}
+pre{background:#251a3f;color:#e9defc;padding:12px;border-radius:12px;overflow:auto;font:15px/1.5 Consolas,monospace;white-space:pre}
+pre.out{background:#0f3a2b;color:#c6ffe5}
+code{background:var(--l);padding:1px 6px;border-radius:6px;font-family:Consolas,monospace;font-size:.92em}
+table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{border:1px solid #d9cdf2;padding:7px 9px;text-align:left;vertical-align:top}th{background:var(--l)}
+.wrap{overflow-x:auto}
+input,textarea,select{width:100%;padding:9px;border:2px solid #cdbbf0;border-radius:10px;font:inherit;background:#fff}
+textarea{min-height:110px;font-family:Consolas,monospace;font-size:15px}
+input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid var(--ac)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
+.msg{padding:10px 14px;border-radius:12px;margin:10px 0;background:var(--l)}.msg.ok{background:#d9f5e7;color:#0d5c37}.msg.er{background:#fde3e3;color:#8a1f1f}
+.flash{min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.3rem;background:linear-gradient(135deg,var(--l),#fff);border:3px dashed var(--p2);border-radius:20px;padding:20px;cursor:pointer}
+.tag{display:inline-block;background:var(--l);color:var(--p);border-radius:12px;padding:2px 10px;font-size:.85rem;font-weight:700}
+.fb{margin-top:8px;padding:8px 12px;border-radius:10px}.fb.ok{background:#d9f5e7}.fb.er{background:#fde3e3}
+details{margin:8px 0}summary{cursor:pointer;color:var(--p);font-weight:700}
+label{display:block;margin:4px 0}label input[type=radio],label input[type=checkbox]{width:auto;margin-right:8px}
+.pn{display:flex;justify-content:space-between;margin-top:20px}
+.ide{border-radius:14px;overflow:hidden;margin:10px 0;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.bar{background:#3b2370;color:#fff;padding:4px 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.ed{display:flex;background:#251a3f}
+.ln{margin:0;padding:10px 8px;background:#1b1230;color:#8a7bb0;text-align:right;overflow:hidden;border-radius:0;height:200px;font:15px/1.5 Consolas,monospace}
+.ed textarea{flex:1;height:200px;min-height:0;border:0;border-radius:0;background:#251a3f;color:#e9defc;white-space:pre;overflow:auto;padding:10px;font:15px/1.5 Consolas,monospace;resize:none}
+.co{margin:0;border-radius:0;background:#0b0b12;color:#7dffb3;min-height:60px;font:15px/1.5 Consolas,monospace}
+.cl{display:inline-block;margin:6px 16px 6px 0;vertical-align:top}.cl>div{display:flex;gap:4px;flex-wrap:wrap}
+.cl span{border:2px solid var(--p2);border-radius:8px;text-align:center;overflow:hidden;min-width:60px;padding-bottom:4px}
+.cl i{display:block;background:var(--p2);color:#fff;font-style:normal;font-size:.85rem;padding:0 8px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.steps button{width:40px;height:40px;border-radius:50%;border:2px solid var(--p2);background:#fff;color:var(--p);font-weight:700;cursor:pointer}.steps button.on{background:var(--p);color:#fff}
+.hl td{background:#fff3b0}nav button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:600px){body{font-size:16px}}
+@media print{header,nav,.pn,.noprint{display:none}body{background:#fff}.card{box-shadow:none;border:1px solid #ccc}}
+</style>
+</head>
+<body>
+<header><h1>🔑 Словники в Python: ключ — значення</h1><small>Інформатика, 10 клас</small><div class="prog"><i id="pb"></i></div></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+const SEC=['Старт','Факти','Повторення','Теорія','Симулятор','Код','Практика','Тест','Рефлексія','Звіт'];
+let S=null;try{S=JSON.parse(localStorage.getItem('dpy'))}catch(e){}
+S=Object.assign({visited:{},cards:{},tasks:{},ex:{},att:0,best:0,bestG:0,refl:{},sec:0,t:0,sim:[],ci:0,code:{},log:[],opc:{},th:0,seq:true},S||{});
+const save=()=>{try{localStorage.setItem('dpy',JSON.stringify(S))}catch(e){}};
+const $=s=>document.getElementById(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const pre=(c,o)=>`<pre${o?' class="out"':''}>${esc(c)}</pre>`;
+setInterval(()=>{if(S.name){S.t+=5;save()}},5000);
+
+function go(i){S.sec=i;S.visited[i]=1;save();draw();scrollTo(0,0)}
+function draw(){
+  const v=Object.keys(S.visited).length;
+  $('pb').style.width=v*10+'%';
+  const hv=Math.max(0,...Object.keys(S.visited).map(Number));
+  $('nav').innerHTML=SEC.map((s,i)=>`<button ${S.seq&&i>hv+1?'disabled':''} class="${i==S.sec?'on':''} ${S.visited[i]?'dn':''}" onclick="go(${i})">${s}</button>`).join('');
+  let h;
+  if(S.sec>=2&&!S.name)h='<div class="card msg er">Спочатку зареєструйтесь на вкладці «Старт», щоб виконувати завдання.</div><button class="b" onclick="go(0)">До реєстрації</button>';
+  else h=R[S.sec]();
+  const i=S.sec;
+  h+=`<div class="pn"><button class="b s" ${i==0?'disabled':''} onclick="go(${i-1})">← Назад</button><span class="tag">Прогрес: ${v}/10 розділів</span><button class="b" ${i==9?'disabled':''} onclick="go(${i+1})">Далі →</button></div>`;
+  $('main').innerHTML=h;
+  if(I[S.sec])I[S.sec]();initEd();
+}
+const R={},I={};
+
+/* 0 Старт */
+R[0]=()=>{
+  const intro=`<div class="card"><h2>Тема заняття</h2><p><b>Словники в Python: асоціативні масиви, пари ключ — значення.</b></p>
+  <h3>Мета</h3><p>Зрозуміти, що таке словник; вміти створювати його, змінювати, перебирати та застосовувати в реальних задачах.</p>
+  <h3>Структура роботи</h3><p>Факти → Повторення → Теорія → Симулятор → Код → Практика → Тест → Рефлексія → Звіт.</p></div><div class="card"><label><input type="checkbox" ${S.seq?'checked':''} onchange="S.seq=this.checked;save();draw()"> Відкривати розділи поступово (наступний розділ доступний після попереднього)</label></div>`;
+  if(S.name)return `<div class="card"><h2>Вітаємо, ${esc(S.name)}!</h2><p>Клас: <b>${esc(S.cls)}</b> · Дата: <b>${esc(S.date)}</b></p><button class="b" onclick="go(1)">Почати навчання</button> <button class="b s" onclick="unreg()">Змінити дані</button></div>`+intro;
+  return `<div class="card"><h2>Реєстрація</h2><div class="row"><div><label>Прізвище та ім'я<input id="rn"></label></div><div><label>Клас<input id="rc" placeholder="10-А"></label></div><div><label>Дата<input id="rd" type="date" value="${new Date().toISOString().slice(0,10)}"></label></div></div><div id="rm"></div><button class="b" onclick="reg()">Розпочати</button><p class="msg">Дані зберігаються лише в цьому браузері й автоматично нікуди не надсилаються.</p></div>`+intro;
+};
+function reg(){const n=$('rn').value.trim(),c=$('rc').value.trim(),d=$('rd').value;
+  if(!n||!c||!d){$('rm').innerHTML='<div class="msg er">Заповніть усі три поля.</div>';return}
+  S.name=n;S.cls=c;S.date=d;S.visited[0]=1;save();go(1)}
+function unreg(){S.name='';save();draw()}
+
+/* 1 Факти */
+const FACTS=[
+['👤','Профіль користувача','Коли ви реєструєтесь у застосунку, про вас зберігається набір властивостей: ім\'я, місто, вік. Кожна властивість має назву (це <b>ключ</b>) і значення. Програмі зручно запитати «яке місто?», а не «що лежить на другій позиції?».',()=>cells([['name','Оля'],['city','Київ'],['age',16]],'Профіль як словник'),'Властивості мають змістовні назви, а їх порядок не важливий.'],
+['🛒','Каталог товарів','В інтернет-магазині кожен товар має код. За кодом система миттєво знаходить назву, ціну й кількість на складі — навіть коли товарів мільйони.',()=>cells([['A101','Зошит'],['A102','Ручка'],['A103','Лінійка']],'Код товару → товар'),'Код (ключ) унікальний, тому за ним завжди знайдеться рівно один товар.'],
+['⚡','Швидкий пошук','У списку, щоб знайти імʼя, доводиться перевіряти елементи по черзі — як гортати книжку з першої сторінки. Словник влаштований як зміст із закладками: за ключем Python майже одразу переходить до потрібного значення.',()=>pre('список із 1 000 000 імен: до 1 000 000 перевірок\nсловник із 1 000 000 імен: пошук за ключем — майже одразу'),'Тому словники використовують там, де даних багато, а шукати треба часто.'],
+['⚙️','Налаштування програм','Тема оформлення, мова, гучність у грі — це пари «назва налаштування → значення». Змінити налаштування означає змінити значення за ключем.',()=>cells([['тема','темна'],['мова','українська'],['звук',70]],'Налаштування'),'Нове налаштування додати легко: достатньо створити нову пару.'],
+['📊','Результати опитувань','У словнику підраховують відповіді: ключ — варіант відповіді, значення — кількість голосів. Кожен новий голос збільшує значення за відповідним ключем на 1.',()=>cells([['так',120],['ні',45],['не знаю',12]],'Голоси'),'Ви самі напишете такий лічильник у практичних завданнях.'],
+['🌐','Обмін даними в інтернеті','Сайти й застосунки передають дані у форматі JSON. Він майже такий самий, як словник Python, тому дані з інтернету легко перетворювати на словники й працювати з ними.',()=>pre('{"name": "Оля", "age": 16, "school": "Ліцей №5"}'),'Уміння працювати зі словниками знадобиться в роботі з веб, ігор та аналізі даних.']];
+R[1]=()=>`<h2>Цікаві факти про словники</h2><p class="msg"><b>Як читати картки:</b> у схемі <b>верхня частина — ключ</b> (за ним шукаємо), <b>нижня — значення</b> (те, що зберігаємо). Прочитайте кожен факт: що це, приклад, чому тут зручний словник.</p><div class="grid">${FACTS.map(f=>`<div class="card fact"><b>${f[0]}</b><h3>${f[1]}</h3><p>${f[2]}</p><p><b>Як це виглядає:</b></p>${f[3]()}<p class="msg">💡 ${f[4]}</p></div>`).join('')}</div>`;
+
+/* 2 Повторення */
+const REV=[
+{t:'Змінна',e:'Змінна — це «коробка з наклейкою»: наклейка — ім\'я, вміст — значення. Знак <code>=</code> означає не рівність, а <b>присвоєння</b>: покласти значення в коробку. Вміст можна замінити.',d:()=>cells([['x',5],['name','Оля']],'Змінна → значення'),c:'x = 5\nx = x + 1\nprint(x)\nname = "Оля"\nprint(name)',m:'Словник теж зберігають у змінній: d = {"a": 1}.'},
+{t:'Типи даних',e:'Тип визначає, що можна робити зі значенням. Числа додають, рядки склеюють, списки та словники зберігають кілька значень.',d:()=>'<div class="wrap"><table><tr><th>Тип</th><th>Приклад</th><th>Що зберігає</th></tr><tr><td>int</td><td>5</td><td>ціле число</td></tr><tr><td>float</td><td>3.14</td><td>дробове число</td></tr><tr><td>str</td><td>"текст"</td><td>рядок</td></tr><tr><td>bool</td><td>True</td><td>істина / хибність</td></tr><tr><td>list</td><td>[1, 2, 3]</td><td>впорядкований список</td></tr><tr><td>dict</td><td>{"a": 1}</td><td>пари ключ — значення</td></tr></table></div>',c:'print(5 + 2)\nprint("5" + "2")\nprint(True)',m:'Значеннями словника можуть бути будь-які типи, а ключами — лише незмінні (рядки, числа).'},
+{t:'Рядки',e:'Рядок — послідовність символів у лапках. Кожен символ має номер (індекс), нумерація починається з 0. <code>len(s)</code> — довжина рядка.',d:()=>cells([[0,'П'],[1,'и'],[2,'т'],[3,'о'],[4,'н']],'Рядок "Питон"'),c:'s = "Python"\nprint(s[0])\nprint(len(s))\nprint(s.upper())',m:'Рядки найчастіше використовують як ключі словника: "name", "city".'},
+{t:'Числа',e:'Python має цілі (int) та дробові (float) числа. Корисні операції: <code>//</code> — ділення націло, <code>%</code> — остача, <code>**</code> — піднесення до степеня.',d:()=>'<div class="wrap"><table><tr><th>Операція</th><th>Запис</th><th>Результат</th></tr><tr><td>Додавання</td><td>7 + 2</td><td>9</td></tr><tr><td>Ділення націло</td><td>7 // 2</td><td>3</td></tr><tr><td>Остача</td><td>7 % 2</td><td>1</td></tr><tr><td>Степінь</td><td>2 ** 3</td><td>8</td></tr></table></div>',c:'print(7 // 2)\nprint(7 % 2)\nprint(2 ** 3)\nprint(7 * 3)',m:'Числа у словнику — це ціни, оцінки, лічильники.'},
+{t:'Списки',e:'Список — впорядкована змінна колекція у квадратних дужках. Елементи доступні за індексом, їх можна змінювати та додавати методом <code>append()</code>.',d:()=>cells([[0,10],[1,20],[2,30]],'Список a = [10, 20, 30]'),c:'a = [10, 20, 30]\nprint(a[1])\na[1] = 25\na.append(40)\nprint(a)\nprint(len(a))',m:'Список знаходять за номером, а словник — за ключем. Це головна відмінність.'},
+{t:'Індекси',e:'Індекс — номер елемента. Відлік іде з <b>0</b>. Із кінця можна рахувати від <b>-1</b>: останній елемент має індекс -1. Вихід за межі списку — помилка IndexError.',d:()=>cells([[0,'a'],[1,'b'],[2,'c']],'Зліва направо')+cells([[-3,'a'],[-2,'b'],[-1,'c']],'Справа наліво'),c:'a = ["a", "b", "c"]\nprint(a[0])\nprint(a[2])',m:'У словнику замість індексу використовують ключ: d["name"]. (Від’ємні індекси в цьому редакторі не підтримуються, але в Python працюють: a[-1].)'},
+{t:'Цикли',e:'Цикл повторює дії. <code>for</code> виконує тіло для кожного елемента, <code>while</code> — поки умова істинна. Тіло циклу пишуть із відступом.',d:()=>'<div class="wrap"><table><tr><th>Цикл</th><th>Коли використовувати</th></tr><tr><td>for i in range(3):</td><td>відома кількість повторів</td></tr><tr><td>for x in список:</td><td>обійти всі елементи</td></tr><tr><td>while умова:</td><td>повторювати, поки умова істинна</td></tr></table></div>',c:'for i in range(3):\n    print("крок", i)\nn = 3\nwhile n > 0:\n    print(n)\n    n = n - 1',m:'Цикл for перебирає й словники: for k, v in d.items().'},
+{t:'Умовні оператори',e:'Умовний оператор вибирає дію залежно від умови. Python перевіряє умови зверху вниз і виконує першу істинну гілку.',d:()=>'<div class="wrap"><table><tr><th>Оператор</th><th>Зміст</th></tr><tr><td>if</td><td>якщо умова істинна</td></tr><tr><td>elif</td><td>інакше, якщо інша умова істинна</td></tr><tr><td>else</td><td>в усіх інших випадках</td></tr></table></div>',c:'mark = 9\nif mark >= 10:\n    print("високий")\nelif mark >= 7:\n    print("достатній")\nelse:\n    print("початковий")',m:'Умова if key in d: допомагає уникнути KeyError.'}];
+const FC=[['Змінна','Іменована область пам\'яті для значення. Знак = виконує присвоєння. Приклад: x = 5.'],['Типи даних','int — цілі, float — дробові, str — рядки, bool — True/False, list — список, dict — словник.'],['Рядки','Послідовність символів у лапках. s[0] — перший символ, len(s) — довжина рядка.'],['Числа','int і float. Операції: + − * / // % **. Наприклад, 7 // 2 = 3, 7 % 2 = 1.'],['Списки','Впорядкована змінна колекція: [10, 20, 30]. Доступ за індексом, додавання — append().'],['Індекси','Номер елемента, відлік з 0. Останній елемент — a[-1].'],['Цикли','for — для кожного елемента або range(n); while — поки умова істинна.'],['Умовні оператори','if умова: … elif умова: … else: … — вибір дії залежно від умови.']];
+let flip=false;
+R[2]=()=>{const n=Object.keys(S.cards).length,i=S.ci%FC.length,c=FC[i];
+  return `<h2>Швидке повторення</h2><p class="msg"><b>Порядок роботи:</b> 1) прочитайте конспект: пояснення, схема, приклад; 2) запустіть приклад у редакторі й змініть його; 3) пройдіть флешкартки внизу.</p>${REV.map((r,j)=>`<div class="card"><h3>${j+1}. ${r.t}</h3><p>${r.e}</p>${r.d()}<p><b>Приклад — запустіть:</b></p>${ed('rv'+j,r.c)}<p class="msg">🔗 <b>Зв'язок зі словниками:</b> ${r.m}</p></div>`).join('')}
+  <div class="card"><h3>Флешкартки: перевірте себе</h3><p>Опрацьовано карток: <b>${n}/${FC.length}</b> · Картка ${i+1}/${FC.length} ${S.cards[i]?`<span class="tag">${S.cards[i]=='k'?'Знаю':'Повторити'}</span>`:''}</p>
+  <div class="flash" onclick="flip=!flip;draw()">${flip?esc(c[1]):'<b>'+esc(c[0])+'</b>'}</div><p class="msg">Спробуйте пригадати відповідь, потім натисніть картку, щоб перевернути.</p>
+  <button class="b g" ${flip?'':'disabled'} onclick="mark('k')">Знаю</button><button class="b o" ${flip?'':'disabled'} onclick="mark('r')">Потрібно повторити</button><button class="b s" onclick="S.cards={};S.ci=0;flip=false;save();draw()">Почати спочатку</button></div>`};
+function mark(k){S.cards[S.ci%FC.length]=k;S.ci++;flip=false;save();draw()}
+
+/* ===== Міні-Python ===== */
+const rep=v=>v===null?'None':v===true?'True':v===false?'False':typeof v=='string'?"'"+v+"'":Array.isArray(v)?(v.t?'(':'[')+v.map(rep).join(', ')+(v.t?')':']'):typeof v=='object'?'{'+Object.keys(v).map(k=>(/^\d+$/.test(k)?k:"'"+k+"'")+': '+rep(v[k])).join(', ')+'}':String(v);
+const IT=x=>Array.isArray(x)?x:typeof x=='string'?[...x]:Object.keys(x);
+const IN=(k,c)=>Array.isArray(c)||typeof c=='string'?c.includes(k):Object.prototype.hasOwnProperty.call(c,k);
+const KE=()=>{throw new Error('KeyError')};
+[['get',function(k,d=null){return IN(k,this)?this[k]:d}],['keys',function(){return Object.keys(this)}],['values',function(){return Object.values(this)}],['items',function(){return Object.entries(this).map(e=>{e.t=1;return e})}],['update',function(o){Object.assign(this,o)}],['pop',function(k){if(Array.isArray(this))return this.pop();if(!IN(k,this))KE();const v=this[k];delete this[k];return v}],['copy',function(){return Array.isArray(this)?this.slice():{...this}}],['clear',function(){if(Array.isArray(this))this.length=0;else Object.keys(this).forEach(k=>delete this[k])}],['append',function(x){this.push(x)}]].forEach(([n,f])=>Object.defineProperty(Object.prototype,'__'+n,Object.assign(Object.create(null),{value:f,enumerable:false,writable:true,configurable:true})));
+function ex(e){const ss=[];e=e.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g,m=>{ss.push(m);return '§'+(ss.length-1)+'§'});
+  const A='(\\w+\\((?:[^()]|\\([^()]*\\))*\\)|[\\w§]+)';
+  e=e.replace(/\bdict\(([^()]*)\)/g,(m,b)=>'{'+b.replace(/(\w+)\s*=/g,'$1:')+'}').replace(/\bTrue\b/g,'true').replace(/\bFalse\b/g,'false').replace(/\bNone\b/g,'null').replace(/\band\b/g,'&&').replace(/\bor\b/g,'||').replace(/\bnot\s+/g,'!')
+   .replace(new RegExp(A+'\\s*//\\s*'+A,'g'),'Math.floor($1/$2)').replace(/([\w§]+)\s+in\s+(\w+)/g,'IN($1,$2)').replace(/\.split\(\)/g,'.split(/\\s+/)').replace(/\.(get|keys|values|items|update|pop|copy|clear|append)\(/g,'.__$1(').replace(/\.lower\(\)/g,'.toLowerCase()').replace(/\.upper\(\)/g,'.toUpperCase()');
+  return e.replace(/§(\d+)§/g,(m,i)=>ss[i])}
+function stmt(s,st,ind){let m;
+  if(s.endsWith(':')){const h=s.slice(0,-1).trim();st.push(ind);
+    if(m=h.match(/^for\s+(\w+)\s*,\s*(\w+)\s+in\s+(.+)$/))return `for(const [${m[1]},${m[2]}] of IT(${ex(m[3])})){`;
+    if(m=h.match(/^for\s+(\w+)\s+in\s+(.+)$/))return `for(var ${m[1]} of IT(${ex(m[2])})){`;
+    if(m=h.match(/^while\s+(.+)$/))return `while(__g()&&(${ex(m[1])})){`;
+    if(m=h.match(/^if\s+(.+)$/))return `if(${ex(m[1])}){`;
+    if(m=h.match(/^elif\s+(.+)$/))return `else if(${ex(m[1])}){`;
+    if(h=='else')return 'else{';
+    throw new SyntaxError('x')}
+  if(m=s.match(/^del\s+(.+)$/))return `delete ${ex(m[1])};`;
+  if(m=s.match(/^([A-Za-z_]\w*)\s*=(?!=)\s*(.*)$/))return `var ${m[1]} = ${ex(m[2])};`;
+  return ex(s)+';'}
+function tr(src){let js='let __c=0;const __g=()=>{if(++__c>1e5)throw new Error("LOOP");return true};\n',buf='',ind=0;const st=[];
+  for(const raw of src.split('\n')){let c='',q='';
+    for(const ch of raw){if(!q&&ch=='#')break;if(q){if(ch==q)q=''}else if(ch=='"'||ch=="'")q=ch;c+=ch}
+    c=c.replace(/\s+$/,'');if(!c.trim()&&!buf)continue;
+    if(!buf)ind=c.length-c.trimStart().length;
+    buf+=(buf?' ':'')+c.trim();
+    let dp=0;q='';for(const ch of buf){if(q){if(ch==q)q=''}else if(ch=='"'||ch=="'")q=ch;else if('{[('.includes(ch))dp++;else if('}])'.includes(ch))dp--}
+    if(dp>0)continue;
+    const s=buf;buf='';
+    while(st.length&&st[st.length-1]>=ind){js+='}';st.pop()}
+    js+=stmt(s,st,ind)+'\n'}
+  if(buf)throw new SyntaxError('x');
+  return js+'}'.repeat(st.length)}
+function runPy(src){const o=[];let er='';
+  const print=(...a)=>o.push(a.map(x=>{if(x===undefined)KE();return typeof x=='string'?x:rep(x)}).join(' '));
+  const len=x=>typeof x=='object'&&x&&!Array.isArray(x)?Object.keys(x).length:x.length,sum=a=>IT(a).reduce((s,x)=>s+x,0),max=a=>Math.max(...IT(a)),min=a=>Math.min(...IT(a)),sorted=a=>[...IT(a)].sort((x,y)=>x>y?1:x<y?-1:0),str=String,int=x=>parseInt(x),float=parseFloat,input=p=>prompt(p)||'',range=(a,b)=>{if(b===undefined){b=a;a=0}return Array.from({length:Math.max(0,b-a)},(_,i)=>a+i)};
+  try{new Function('print','len','sum','max','min','sorted','str','int','float','input','range','IT','IN',tr(src))(print,len,sum,max,min,sorted,str,int,float,input,range,IT,IN)}
+  catch(e){const m=e.message||'';
+    er=e instanceof SyntaxError?'SyntaxError: перевірте двокрапки, відступи й дужки':m=='KeyError'||(e instanceof TypeError&&/undefined|null/.test(m))?'KeyError: такого ключа немає у словнику (спробуйте get())':m=='LOOP'?'Схоже, цикл нескінченний':e instanceof ReferenceError?"NameError: name '"+m.replace(' is not defined','')+"' is not defined":'Error: '+m}
+  return {o,er}}
+/* ===== Редактор ===== */
+const ORIG={};
+function ed(id,code){ORIG[id]=code;const v=S.code[id]!=null?S.code[id]:code;
+  return `<div class="ide"><div class="bar"><span>🐍 Python-редактор</span><span><button class="b o" onclick="runEd('${id}')">▶ Запустити</button><button class="b s" onclick="rstEd('${id}')">↺ Скинути</button></span></div><div class="ed"><pre class="ln" id="${id}n"></pre><textarea id="${id}" spellcheck="false" wrap="off" oninput="lnEd('${id}')" onscroll="$('${id}n').scrollTop=this.scrollTop" onkeydown="tab(event)">${esc(v)}</textarea></div><pre class="co" id="${id}o">&gt;&gt;&gt; Натисніть «Запустити»</pre></div>`}
+function lnEd(id){const t=$(id);$(id+'n').textContent=t.value.split('\n').map((_,i)=>i+1).join('\n');S.code[id]=t.value;save()}
+function initEd(){document.querySelectorAll('.ide textarea').forEach(t=>lnEd(t.id))}
+function tab(e){if(e.key=='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;t.value=t.value.slice(0,s)+'    '+t.value.slice(t.selectionEnd);t.selectionStart=t.selectionEnd=s+4;lnEd(t.id)}}
+function runEd(id){const r=runPy($(id).value);$(id+'o').innerHTML='&gt;&gt;&gt; '+(esc(r.o.join('\n'))||'(програма нічого не вивела)')+(r.er?`<span style="color:#ff9a9a">\n${esc(r.er)}</span>`:'')}
+function rstEd(id){$(id).value=ORIG[id];lnEd(id);$(id+'o').innerHTML='&gt;&gt;&gt; Код скинуто'}
+const note='<p class="msg">Редактор виконує підмножину Python (словники, цикли, умови, print). Для складніших програм користуйтеся Thonny чи IDLE. Нюанс: ділення / повертає 10, а не 10.0 — для цілих результатів використовуйте //.</p>';
+
+/* 3 Теорія — крок за кроком */
+const cells=(a,t)=>`<div class="cl"><b>${t}</b><div>${a.map(p=>`<span><i>${esc(p[0])}</i>${esc(p[1])}</span>`).join('')}</div></div>`;
+const TH=[
+{t:'1. Що таке словник',h:`<p>Уявіть тлумачний словник або телефонну книжку: ви шукаєте не «п'ятий запис», а <b>слово</b> чи <b>ім'я</b> — і одразу бачите пояснення чи номер. Так працює <b>словник (dict)</b> у Python: колекція пар <b>ключ → значення</b>. Таку структуру ще називають <b>асоціативним масивом</b>.</p>${cells([['name','Оля'],['age',16],['class','10-А']],'Словник — пошук за ключем')}${cells([[0,'Оля'],[1,16],[2,'10-А']],'Список — пошук за номером')}<p>Верхня частина «картки» — <b>ключ</b> (за ним шукаємо), нижня — <b>значення</b> (те, що зберігаємо). Словник записують у фігурних дужках, пари розділяють комами.</p><div class="wrap"><table><tr><th></th><th>Список</th><th>Словник</th></tr><tr><td>Дужки</td><td>[ ]</td><td>{ }</td></tr><tr><td>Доступ</td><td>за індексом</td><td>за ключем</td></tr><tr><td>Коли обирати</td><td>важливий порядок</td><td>потрібен пошук за назвою</td></tr></table></div>`,c:'st = {"name": "Оля", "age": 16, "class": "10-А"}\nprint(st)\nprint(st["name"])\nprint(len(st))',q:'Що ключ, а що значення в парі "age": 16?',a:'Ключ — "age", значення — 16.'},
+{t:'2. Створення словника',h:`<p>Є три способи:</p><ul><li><code>{}</code> — порожній словник, пари додають пізніше;</li><li><code>{"ключ": значення, …}</code> — одразу з даними;</li><li><code>dict(ключ=значення)</code> — функція dict(), імена ключів пишуть <b>без лапок</b>.</li></ul><p>Усередині { } після ключа ставлять двокрапку, між парами — кому, рядки беруть у лапки.</p>`,c:'a = {}\nb = {"uk": "Київ", "pl": "Варшава"}\nc = dict(name="Іра", age=15)\nprint(a, b, c)',q:'Чим відрізняється запис ключа в {…} і в dict(…)?',a:'У {…} рядковий ключ у лапках: {"name": "Іра"}; у dict(…) — без лапок: dict(name="Іра").'},
+{t:'3. Доступ, зміна, додавання, видалення',h:`<p>Усе робимо через квадратні дужки <code>d[ключ]</code>:</p><div class="wrap"><table><tr><th>Дія</th><th>Запис</th><th>Що відбувається</th></tr><tr><td>Прочитати</td><td>d["a"]</td><td>повертає значення</td></tr><tr><td>Змінити</td><td>d["a"] = 10</td><td>ключ є → значення замінюється</td></tr><tr><td>Додати</td><td>d["b"] = 2</td><td>ключа немає → з'являється нова пара</td></tr><tr><td>Видалити</td><td>del d["b"]</td><td>пара зникає</td></tr></table></div><p>Запис <code>d[ключ] = значення</code> і змінює, і додає: усе залежить від того, чи є вже такий ключ.</p>`,c:'d = {"a": 1}\nd["b"] = 2      # нова пара\nd["a"] = 10     # зміна\nprint(d)\ndel d["b"]      # видалення\nprint(d)',q:'Що станеться при d["c"] = 5, якщо ключа "c" немає?',a:'Python додасть нову пару "c": 5.'},
+{t:'4. Правила для ключів',h:`<div class="wrap"><table><tr><th>Допустимо</th><th>Не можна</th></tr><tr><td>рядок, число, кортеж (незмінні типи)</td><td>список, словник (змінні типи) → TypeError</td></tr><tr><td>унікальний ключ</td><td>повтор: друге значення просто перезаписує перше</td></tr></table></div><p>Якщо звернутися до ключа, якого немає, виникає <b>KeyError</b>. Запустіть код: унизу побачите помилку — і це нормально, саме так реагує Python.</p>`,c:'d = {"a": 1, "a": 2}\nprint(d)\nprint(d["z"])',q:'Як уникнути KeyError?',a:'Скористатися d.get(ключ) або перевірити if ключ in d.'},
+{t:'5. Методи get, keys, values, items',h:`<div class="wrap"><table><tr><th>Метод</th><th>Що робить</th><th>Результат на d = {"a":1,"b":2}</th></tr><tr><td>d.get(k)</td><td>значення або None, без помилки</td><td>d.get("z", 0) → 0</td></tr><tr><td>d.keys()</td><td>усі ключі</td><td>['a', 'b']</td></tr><tr><td>d.values()</td><td>усі значення</td><td>[1, 2]</td></tr><tr><td>d.items()</td><td>пари (ключ, значення)</td><td>[('a', 1), ('b', 2)]</td></tr></table></div><p>У справжньому Python keys(), values(), items() показуються як dict_keys([…]) тощо; тут для наочності — як списки.</p>`,c:'d = {"a": 1, "b": 2}\nprint(d.get("a"))\nprint(d.get("z", 0))\nprint(d.keys())\nprint(d.values())\nprint(d.items())',q:'Чим d.get("z", 0) кращий за d["z"]?',a:'Він не викликає помилки й повертає 0, коли ключа немає.'},
+{t:'6. Методи update, pop, copy, clear та del',h:`<div class="wrap"><table><tr><th>Засіб</th><th>Призначення</th><th>Синтаксис</th></tr><tr><td>update</td><td>додає або оновлює пари з іншого словника</td><td>d.update({"c": 3})</td></tr><tr><td>pop</td><td>видаляє ключ і повертає значення</td><td>x = d.pop("b")</td></tr><tr><td>copy</td><td>створює незалежну копію</td><td>e = d.copy()</td></tr><tr><td>clear</td><td>видаляє всі пари</td><td>d.clear()</td></tr><tr><td>del</td><td>оператор, видаляє пару, нічого не повертає</td><td>del d["a"]</td></tr></table></div>`,c:'d = {"a": 1}\nd.update({"b": 2, "c": 3})\nprint(d)\nx = d.pop("b")\nprint(x, d)\ne = d.copy()\ne["z"] = 0\nprint(d, e)\nd.clear()\nprint(d)',q:'Чим pop відрізняється від del?',a:'pop повертає видалене значення, del — ні.'},
+{t:'7. Перебирання словника',h:`<p>Цикл <code>for</code> може перебирати різні частини словника:</p>${cells([['for k in d','ключі'],['d.values()','значення'],['d.items()','пари']],'Що перебираємо')}<div class="wrap"><table><tr><th>Запис</th><th>Змінна циклу</th></tr><tr><td>for k in d:</td><td>ключ</td></tr><tr><td>for v in d.values():</td><td>значення</td></tr><tr><td>for k, v in d.items():</td><td>і ключ, і значення</td></tr></table></div>`,c:'d = {"a": 1, "b": 2}\nfor k in d:\n    print(k)\nfor v in d.values():\n    print(v)\nfor k, v in d.items():\n    print(k, "→", v)',q:'Який цикл потрібен, щоб вивести і ключ, і значення?',a:'for k, v in d.items():'},
+{t:'8. Вкладені словники',h:`<p>Значенням може бути ще один словник — як картка всередині картки.</p>${cells([['Оля','{фізика: 10, інформатика: 12}'],['Ігор','{фізика: 8}']],'Зовнішній словник s')}<p>Щоб дістатися внутрішнього значення, пишуть два ключі зліва направо: <code>s["Оля"]["фізика"]</code> — спочатку відкриваємо картку «Оля», потім шукаємо в ній «фізика».</p>`,c:'s = {"Оля": {"фізика": 10, "інформатика": 12}, "Ігор": {"фізика": 8}}\nprint(s["Оля"]["інформатика"])\ns["Ігор"]["інформатика"] = 9\nfor name, m in s.items():\n    print(name, m)',q:'Як змінити фізику Ігоря на 9?',a:'s["Ігор"]["фізика"] = 9'},
+{t:'9. Де застосовують словники',h:`<div class="wrap"><table><tr><th>Задача</th><th>Структура</th></tr><tr><td>Телефонний довідник</td><td>{"Анна": "050-111"}</td></tr><tr><td>Каталог товарів</td><td>{"олівець": {"ціна": 5, "к-сть": 100}}</td></tr><tr><td>Електронний щоденник</td><td>{"Оля": {"фізика": [10, 11]}}</td></tr><tr><td>Облік книг</td><td>{1: {"назва": "Кобзар", "є": True}}</td></tr><tr><td>База учнів</td><td>{101: {"ім'я": "Іра", "клас": "10-А"}}</td></tr></table></div><h3>Список чи словник?</h3><div class="wrap"><table><tr><th>Ситуація</th><th>Що обрати</th></tr><tr><td>Важливий порядок, доступ за номером</td><td>список</td></tr><tr><td>Пошук за назвою, ім'ям, кодом</td><td>словник</td></tr><tr><td>Однорідні дані (оцінки 10, 9, 11)</td><td>список</td></tr><tr><td>Опис об'єкта з властивостями</td><td>словник</td></tr><tr><td>Підрахунок повторів</td><td>словник</td></tr></table></div>`,c:'sales = ["чай", "кава", "чай"]\ncnt = {}\nfor s in sales:\n    cnt[s] = cnt.get(s, 0) + 1\nprint(cnt)',q:'Чому тут cnt.get(s, 0), а не cnt[s]?',a:'Для нового товару ключа ще немає: get поверне 0, і ми додамо 1 без KeyError.'}];
+R[3]=()=>{const i=Math.min(S.th,TH.length-1),t=TH[i];
+  return `<h2>Теорія: крок ${i+1} із ${TH.length}</h2><div class="steps">${TH.map((x,j)=>`<button class="${j==i?'on':''}" onclick="S.th=${j};save();draw()">${j+1}</button>`).join('')}</div><div class="card"><h3>${t.t}</h3>${t.h}<h3>Готовий приклад — запустіть і змінюйте</h3>${ed('th'+i,t.c)}<details><summary>❓ ${t.q}</summary><p>${t.a}</p></details></div><div class="pn"><button class="b s" ${i==0?'disabled':''} onclick="S.th=${i-1};save();draw();scrollTo(0,0)">← Попередня тема</button><button class="b" ${i==TH.length-1?'disabled':''} onclick="S.th=${i+1};save();draw();scrollTo(0,0)">Наступна тема →</button></div>${i==0?note:''}`};
+
+/* 4 Симулятор */
+const pv=x=>/^-?\d+(\.\d+)?$/.test(x)?Number(x):x;
+const rp=x=>typeof x=='number'?String(x):`'${x}'`;
+const PRE={student:[['name','Оля'],['age',16],['class','10-А']],marks:[['Анна',10],['Ігор',8],['Марія',12]]};
+let smsg='',hl=-1;
+const dcode=()=>'d = {'+S.sim.map(p=>rp(p[0])+': '+rp(p[1])).join(', ')+'}';
+function ldp(n){S.sim=PRE[n].map(p=>p.slice());S.log=[dcode()];S.opc={};smsg='';hl=-1;save();draw()}
+R[4]=()=>{const c=S.opc,ms=[['Додайте щонайменше 3 пари',c.add>=3],['Змініть значення наявного ключа',c.set>=1],['Знайдіть значення за ключем',c.find>=1],['Видаліть пару',c.del>=1],['Спробуйте додати ключ, який уже є — побачите правило унікальності',c.dup>=1]];
+  return `<h2>Симулятор словника</h2><div class="msg"><b>Як користуватися:</b> 1) введіть ключ і значення; 2) натисніть кнопку операції; 3) дивіться, як змінилась таблиця, і яка команда Python їй відповідає. Числа вводьте цифрами, решта — рядки. Це навчальна модель логіки словників, вона не виконує Python-код (для цього є редактор у розділах «Теорія», «Код», «Практика»).</div>
+<div class="grid"><div class="card"><h3>1. Дані</h3><button class="b s" onclick="ldp('student')">Приклад: картка учня</button><button class="b s" onclick="ldp('marks')">Приклад: оцінки</button><div class="row"><div><label>Ключ<input id="sk"></label></div><div><label>Значення<input id="sv"></label></div></div>
+<h3>2. Операції</h3><button class="b" onclick="sim('add')">Додати пару</button><button class="b" onclick="sim('set')">Змінити значення</button><button class="b o" onclick="sim('find')">Знайти за ключем</button><button class="b r" onclick="sim('del')">Видалити пару</button><br><button class="b s" onclick="sim('keys')">Усі ключі</button><button class="b s" onclick="sim('values')">Усі значення</button><button class="b s" onclick="sim('items')">Усі пари</button><button class="b r" onclick="sim('clear')">Очистити</button><div>${smsg}</div></div>
+<div class="card"><h3>3. Словник зараз</h3><div class="wrap"><table><tr><th>Ключ</th><th>Значення</th></tr>${S.sim.length?S.sim.map((p,i)=>`<tr class="${i==hl?'hl':''}"><td>${esc(rp(p[0]))}</td><td>${esc(rp(p[1]))}</td></tr>`).join(''):'<tr><td colspan="2">Порожній словник: d = {}</td></tr>'}</table></div><h3>Команди Python</h3>${pre((S.log.length?S.log:['d = {}']).slice(-8).join('\n'))}</div></div>
+<div class="card"><h3>Місії</h3>${ms.map(m=>`<div>${m[1]?'✅':'⬜'} ${m[0]}</div>`).join('')}</div>
+<div class="card"><h3>Самоперевірка</h3><details><summary>1. Що станеться, якщо додати пару з ключем, який уже є?</summary><p>Ключі унікальні: Python замінить значення. Симулятор підкаже використати «Змінити».</p></details><details><summary>2. Чим пошук у списку відрізняється від пошуку у словнику?</summary><p>У списку — за номером, у словнику — за ключем.</p></details><details><summary>3. Що поверне d.get("x") для відсутнього ключа?</summary><p>None, без помилки. А d["x"] викличе KeyError.</p></details></div>`};
+function sim(op){const kr=$('sk').value.trim(),k=pv(kr),v=pv($('sv').value.trim()),i=S.sim.findIndex(p=>p[0]===k),c=S.opc;let m,ok=1,cmd='';hl=-1;
+  const cnt=x=>c[x]=(c[x]||0)+1;
+  if(['add','set','find','del'].includes(op)&&kr===''){m='Введіть ключ у поле «Ключ».';ok=0}
+  else if(op=='add'){cmd=`d[${rp(k)}] = ${rp(v)}`;if(i>=0){ok=0;cnt('dup');m=`Ключ ${rp(k)} уже є. Ключі унікальні, тому Python не створить другу пару, а замінить значення. Скористайтесь «Змінити значення».`}else{S.sim.push([k,v]);hl=S.sim.length-1;cnt('add');m='Нову пару додано.'}}
+  else if(op=='set'){cmd=`d[${rp(k)}] = ${rp(v)}`;if(i<0){ok=0;m=`Ключа ${rp(k)} ще немає. Для нового ключа натисніть «Додати пару».`}else{S.sim[i][1]=v;hl=i;cnt('set');m='Значення оновлено.'}}
+  else if(op=='find'){cmd=`d.get(${rp(k)})`;if(i<0){ok=0;m=`Результат: None — ключа немає. (d[${rp(k)}] викликало б KeyError.)`}else{hl=i;cnt('find');m=`Результат: ${rp(S.sim[i][1])}`}}
+  else if(op=='del'){cmd=`del d[${rp(k)}]`;if(i<0){ok=0;m='KeyError: такого ключа немає.'}else{S.sim.splice(i,1);cnt('del');m='Пару видалено.'}}
+  else if(op=='keys'){cmd='d.keys()';m='['+S.sim.map(p=>rp(p[0])).join(', ')+']'}
+  else if(op=='values'){cmd='d.values()';m='['+S.sim.map(p=>rp(p[1])).join(', ')+']'}
+  else if(op=='items'){cmd='d.items()';m='['+S.sim.map(p=>`(${rp(p[0])}, ${rp(p[1])})`).join(', ')+']'}
+  else{cmd='d.clear()';S.sim=[];m='Словник очищено.'}
+  if(cmd&&ok)S.log.push(cmd);
+  smsg=`<div class="msg ${ok?'ok':'er'}">${esc(m)}</div>`;save();draw()}
+
+/* 5 Код */
+const EX=[
+['Країни та столиці','Створюємо словник «країна → столиця».','# Словник: країна -> столиця\ncap = {"Україна": "Київ", "Польща": "Варшава"}\nprint(cap)             # весь словник\nprint(cap["Польща"])   # значення за ключем\nprint(len(cap))        # кількість пар','Що виведе рядок print(cap["Польща"]) і чому?','Додайте третю країну прямо в запис словника й виведіть її столицю.'],
+['Профіль учня','Потрібно додати клас і виправити вік.','st = {"name": "Оля", "age": 15}\nst["class"] = "10-А"   # додаємо нову пару\nst["age"] = 16         # змінюємо значення\nprint(st)','Чому ключ "age" не з\'явився двічі?','Додайте ключ "city", змініть ім\'я й виведіть словник.'],
+['Ціна товару','Знайти ціну навіть тоді, коли товару немає.','price = {"яблуко": 20, "груша": 35}\nprint(price.get("груша"))      # ключ є\nprint(price.get("слива"))      # ключа немає -> None\nprint(price.get("слива", 0))   # типове значення\n# print(price["слива"])        # зніміть #, і побачите KeyError','Коли краще get(), а коли квадратні дужки?','Виведіть ціну "банан" із типовим значенням -1.'],
+['Оцінки класу','Роздрукувати оцінки та суму.','marks = {"Анна": 10, "Ігор": 8, "Марія": 12}\nfor name, m in marks.items():   # перебір пар\n    print(name, m)\ntotal = sum(marks.values())     # сума значень\nprint("Сума:", total)','Який цикл потрібен, якщо потрібні лише імена?','Виведіть лише учнів з оцінкою вище 9 (додайте if).'],
+['Склад магазину','Магазин зберігає ціну й кількість товарів.','shop = {\n    "молоко": {"ціна": 40, "к-сть": 5},\n    "хліб": {"ціна": 25, "к-сть": 10}\n}\nprint(shop["хліб"]["ціна"])\nshop["молоко"]["к-сть"] -= 1    # продали одну пачку\nprint(shop["молоко"])','Як отримати кількість хліба?','Додайте товар "сир" і виведіть його ціну.']];
+R[5]=()=>`<h2>Досліди код — поясни — модифікуй</h2>${note}${EX.map((e,i)=>`<div class="card"><h3>Приклад ${i+1}. ${e[0]}</h3><p><b>Ситуація:</b> ${e[1]}</p><p>1) Запустіть код і розгляньте результат. 2) Відповідайте на запитання. 3) Змініть код у редакторі за завданням.</p>${ed('x'+i,e[2])}<p><b>Запитання:</b> ${e[3]}</p><p><b>Модифікація:</b> ${e[4]}</p><textarea id="xa${i}" style="min-height:80px;font-family:inherit" placeholder="Ваша відповідь і пояснення змін">${esc(S.ex[i]||'')}</textarea><button class="b" onclick="S.ex[${i}]=$('xa${i}').value;save();this.textContent='Збережено ✓'">Зберегти відповідь</button></div>`).join('')}`;
+
+/* 6 Практика */
+const TK=[
+['Каталог товарів','Початковий','Ви ведете облік товарів у кіоску.','Додайте товар «печиво» за 20, змініть ціну чаю на 32 і виведіть увесь словник.','shop = {"чай": 30, "кава": 45, "сік": 25}\nprint(shop)\nprint(shop["кава"])','Яка ціна кави і що є ключем у цьому словнику?','Правильне додавання; зміна; виведення.','shop = {"чай": 30, "кава": 45, "сік": 25}\nshop["печиво"] = 20\nshop["чай"] = 32\nprint(shop)'],
+['Особиста інформаційна картка','Початковий','Створюєте картку про себе.','Додайте ключі city і hobby зі своїми даними та виведіть усю картку.','me = {"name": "Іра", "age": 15}\nfor k, v in me.items():\n    print(k, ":", v)','Скільки рядків виведе код і чому?','Нові ключі; цикл items().','me = {"name": "Іра", "age": 15}\nme["city"] = "Київ"\nme["hobby"] = "шахи"\nfor k, v in me.items():\n    print(k, ":", v)'],
+['Країни та столиці','Початковий','Готуєтесь до вікторини з географії.','Додайте ще 3 країни та виведіть усі пари у форматі «країна — столиця».','cap = {"Україна": "Київ", "Польща": "Варшава"}\nc = "Україна"\nprint(cap.get(c, "Невідомо"))','Що виведе код, якщо c = "Японія"? Перевірте.','Додавання пар; цикл items().','cap = {"Україна": "Київ", "Польща": "Варшава", "Італія": "Рим", "Франція": "Париж", "Іспанія": "Мадрид"}\nfor c, t in cap.items():\n    print(c, "—", t)'],
+['Телефонний довідник','Середній','Складаєте довідник контактів.','Додайте контакт «Оля», видаліть «Ігор» і виведіть довідник.','book = {"Анна": "050-111", "Ігор": "067-222"}\nname = "Анна"\nif name in book:\n    print(book[name])\nelse:\n    print("Немає контакту")','Навіщо перевірка name in book?','Додавання; del; перевірка in.','book = {"Анна": "050-111", "Ігор": "067-222"}\nbook["Оля"] = "093-333"\ndel book["Ігор"]\nprint(book)'],
+['Аналіз оцінок учнів','Середній','Вчитель аналізує оцінки.','Виведіть середню оцінку (sum // len) та імена учнів з оцінкою не нижче 10.','marks = {"Анна": 10, "Ігор": 7, "Марія": 12}\nprint(sum(marks.values()))\nprint(max(marks.values()))','Що повертає marks.values() і чому це можна передати в sum()?','values(); цикл; if; правильні підрахунки.','marks = {"Анна": 10, "Ігор": 7, "Марія": 12}\nprint(sum(marks.values()) // len(marks))\nfor n, m in marks.items():\n    if m >= 10:\n        print(n)'],
+['Статистика продажів','Середній','Менеджер аналізує продажі.','Додайте до списку ще 4 продажі та виведіть, скільки разів продано чай.','sales = ["чай", "кава", "чай"]\ncnt = {}\nfor s in sales:\n    cnt[s] = cnt.get(s, 0) + 1\nprint(cnt)','Чому тут cnt.get(s, 0), а не cnt[s]?','Лічильник; get(); результат.','sales = ["чай", "кава", "чай", "сік", "чай", "кава", "чай"]\ncnt = {}\nfor s in sales:\n    cnt[s] = cnt.get(s, 0) + 1\nprint(cnt["чай"])'],
+['Електронна бібліотека','Достатній','Облік книг у шкільній бібліотеці.','Видайте книгу 1 (є = False) і виведіть назви лише доступних книг.','lib = {1: {"назва": "Кобзар", "є": True}, 2: {"назва": "Лісова пісня", "є": True}}\nprint(lib[1]["назва"])','Як звернутися до назви книги з кодом 2?','Вкладені словники; зміна; фільтрація.','lib = {1: {"назва": "Кобзар", "є": True}, 2: {"назва": "Лісова пісня", "є": True}}\nlib[1]["є"] = False\nfor k, b in lib.items():\n    if b["є"]:\n        print(b["назва"])'],
+['Частота слів у тексті','Високий','Аналізуєте текст.','Додайте lower(), змініть text на власне речення та виведіть слова, що зустрічаються більше одного разу.','text = "до та до і знову до"\nf = {}\nfor w in text.split():\n    f[w] = f.get(w, 0) + 1\nprint(f)','Що є ключем, а що значенням у словнику f?','split(); лічильник; фільтр.','text = "Так так і ні так"\nf = {}\nfor w in text.lower().split():\n    f[w] = f.get(w, 0) + 1\nfor w, n in f.items():\n    if n > 1:\n        print(w, n)'],
+['Облік замовлень','Високий','Інтернет-магазин приймає замовлення.','Додайте замовлення 2 і виведіть для кожного замовлення загальну кількість товарів.','o = {1: {"клієнт": "Іра", "товари": {"чай": 2, "кава": 1}}}\nprint(o[1]["товари"]["чай"])','Скільки рівнів вкладеності в o і що на кожному?','Два рівні вкладеності; цикл; sum().','o = {1: {"клієнт": "Іра", "товари": {"чай": 2, "кава": 1}}}\no[2] = {"клієнт": "Петро", "товари": {"сік": 3}}\nfor n, z in o.items():\n    print(n, sum(z["товари"].values()))'],
+['Власна інформаційна система','Творчий','Створіть міні-систему на свою тему (фільми, ігри, рецепти, тренування…).','Адаптуйте код під свою тему й реалізуйте щонайменше 3 операції: додати, знайти, змінити або видалити.','films = {"Матриця": 9, "Аватар": 8}\nfilms["Дюна"] = 8\nprint(films)','Що буде ключем у вашій системі і чому саме це?','Оригінальність; структура; 3 операції.','films = {"Матриця": 9}\nfilms["Дюна"] = 8\nfilms["Матриця"] = 10\nprint(films.get("Аватар", "немає"))\ndel films["Дюна"]\nprint(films)']];
+R[6]=()=>{const n=Object.values(S.tasks).filter(t=>t.done).length;
+  return `<h2>Практичні завдання</h2><p class="msg">Виконано: <b>${n}/10</b>. Порядок: 1) запустіть готовий код; 2) дайте відповідь на запитання; 3) змініть код за умовою; 4) поясніть алгоритм; 5) збережіть. Завдання зараховується, коли код змінено й заповнені обидва поля. Розв'язання відкривайте лише після власної спроби.</p>${note}${TK.map((t,i)=>{const s=S.tasks[i]||{};return `<div class="card"><h3>Завдання ${i+1}. ${t[0]} <span class="tag">${t[1]}</span></h3><p><b>Ситуація:</b> ${t[2]}</p><p><b>Досліди.</b> Запустіть код.</p>${ed('t'+i,t[4])}<p><b>Запитання:</b> ${t[5]}</p><textarea id="ta${i}" style="min-height:60px;font-family:inherit" placeholder="Ваша відповідь">${esc(s.a||'')}</textarea><p><b>Модифікуй.</b> ${t[3]}</p><p><b>Поясни.</b> Опишіть, що ви змінили і чому код працює.</p><textarea id="te${i}" style="min-height:70px;font-family:inherit" placeholder="Пояснення алгоритму">${esc(s.e||'')}</textarea><p><small>Критерії: ${t[6]}</small></p><button class="b" onclick="saveT(${i},this)">Зберегти відповідь</button><details><summary>Приклад розв'язання</summary>${ed('s'+i,t[7])}</details></div>`}).join('')}`};
+function saveT(i,b){const a=$('ta'+i).value,e=$('te'+i).value,c=$('t'+i).value,d=c.trim()!==ORIG['t'+i].trim()&&a.trim()&&e.trim();S.tasks[i]={a,e,c,done:d?1:0};save();b.textContent=d?'Збережено ✓ Завдання виконано':'Збережено, але змініть код, дайте відповідь і поясніть алгоритм'}
+
+/* 7 Тест */
+const Q=[
+{t:'s',q:'Що таке словник у Python?',o:['Колекція пар ключ — значення','Впорядкований набір лише чисел','Незмінна послідовність символів','Список без індексів'],a:[0],e:'Словник зберігає пари «ключ — значення».'},
+{t:'s',q:'Як створити порожній словник?',o:['d = []','d = {}','d = ()','d = <>'],a:[1],e:'Порожній словник — фігурні дужки {}. [] — список, () — кортеж.'},
+{t:'m',q:'Які з цих типів можуть бути ключами словника? (кілька відповідей)',o:['int','str','tuple','list'],a:[0,1,2],e:'Ключі мають бути незмінними. Список змінний, тому ключем бути не може.'},
+{t:'c',q:'Що виведе код?\nd = {"a": 1, "b": 2}\nd["a"] = 5\nprint(d)',o:["{'a': 5, 'b': 2}","{'a': 1, 'b': 2}","{'a': 1, 'b': 5}","{'a': 5}"],a:[0],e:'Ключ "a" існує, тому його значення замінюється на 5.'},
+{t:'e',q:'Знайдіть помилку:\nd = {"x": 1}\nprint(d["y"])',o:['KeyError: ключа "y" немає','Не вистачає двокрапки','Ключ має бути числом','Помилки немає'],a:[0],e:'Звернення до відсутнього ключа через [] викликає KeyError. Безпечно — d.get("y").'},
+{t:'s',q:'Який метод поверне значення за замовчуванням, якщо ключа немає?',o:['pop()','items()','get()','copy()'],a:[2],e:'d.get(ключ, типове) не викликає помилки.'},
+{t:'p',q:'Установіть відповідність методів і дій.',pairs:[['keys()','усі ключі'],['values()','усі значення'],['items()','пари ключ — значення'],['pop(k)','видаляє ключ і повертає значення']],e:'keys — ключі, values — значення, items — пари, pop — видалення з поверненням.'},
+{t:'m',q:'Які записи видаляють ключ "a" зі словника d? (кілька відповідей)',o:['del d["a"]','d.pop("a")','d.remove("a")','d.clear()'],a:[0,1],e:'remove() у словників немає, clear() видаляє все.'},
+{t:'c',q:'Що виведе код?\nd = {"a": 1, "b": 2}\nfor k in d:\n    print(k)',o:['a і b (в окремих рядках)','1 і 2','(\'a\', 1) і (\'b\', 2)','Нічого'],a:[0],e:'Цикл for по словнику перебирає ключі.'},
+{t:'s',q:'Дано s = {"Оля": {"фіз": 10}}. Як отримати 10?',o:['s["фіз"]["Оля"]','s["Оля"]["фіз"]','s[0][0]','s.get("фіз")'],a:[1],e:'Спочатку зовнішній ключ, потім внутрішній.'},
+{t:'s',q:'Що виведе print({"a": 1, "a": 2})?',o:["{'a': 1}","{'a': 1, 'a': 2}","{'a': 2}","Помилку"],a:[2],e:'Ключі унікальні: пізніше значення перезаписує раніше.'},
+{t:'s',q:'Коли словник кращий за список?',o:['Коли потрібен пошук за ім\'ям чи кодом','Коли потрібні лише числа за порядком','Коли дані ніколи не змінюються','Ніколи'],a:[0],e:'Словник дає доступ до значення за ключем.'},
+{t:'e',q:'Знайдіть помилку:\nd = {[1, 2]: "x"}',o:['Список не може бути ключем (TypeError)','Не вистачає коми','Значення має бути числом','Помилки немає'],a:[0],e:'Список змінний, тому не хешується й не може бути ключем.'}];
+let T={d:{},ok:0};
+R[7]=()=>`<h2>Перевір себе</h2><p class="msg">Запитань: ${Q.length}. Натискайте «Відповісти» під кожним. Спроб: <b>${S.att}</b>, найкращий результат: <b>${S.best}%</b>.</p>${Q.map((q,i)=>`<div class="card" id="q${i}"><b>${i+1}.</b> <span style="white-space:pre-wrap;font-family:Consolas,monospace">${esc(q.q)}</span>${q.t=='p'?q.pairs.map((p,j)=>`<label>${esc(p[0])}<select id="q${i}_${j}"><option value="">—</option>${shuf(q.pairs.map(x=>x[1]),j).map(o=>`<option>${esc(o)}</option>`).join('')}</select></label>`).join(''):q.o.map((o,j)=>`<label><input type="${q.t=='m'?'checkbox':'radio'}" name="q${i}" value="${j}">${esc(o)}</label>`).join('')}<button class="b" onclick="ans(${i})">Відповісти</button><div id="f${i}"></div></div>`).join('')}<div id="res"></div>`;
+function shuf(a,s){return a.slice().sort((x,y)=>(x.length*7+s)%5-(y.length*7+s)%5||x.localeCompare(y))}
+function ans(i){const q=Q[i];if(T.d[i]!==undefined)return;let ok;
+  if(q.t=='p'){ok=q.pairs.every((p,j)=>$('q'+i+'_'+j).value===p[1])}
+  else{const c=[...document.querySelectorAll(`#q${i} input:checked`)].map(x=>+x.value);if(!c.length){$('f'+i).innerHTML='<div class="fb er">Оберіть відповідь.</div>';return}
+    ok=c.length==q.a.length&&q.a.every(x=>c.includes(x))}
+  T.d[i]=ok;if(ok)T.ok++;
+  document.querySelectorAll(`#q${i} input,#q${i} select,#q${i} button`).forEach(x=>x.disabled=true);
+  $('f'+i).innerHTML=`<div class="fb ${ok?'ok':'er'}"><b>${ok?'Правильно!':'Неправильно.'}</b> ${esc(q.e)}</div>`;
+  if(Object.keys(T.d).length==Q.length)finish()}
+function finish(){const p=Math.round(T.ok/Q.length*100),g=T.ok?Math.max(1,Math.round(p*12/100)):0;
+  S.att++;if(p>=S.best){S.best=p;S.bestG=g}save();
+  $('res').innerHTML=`<div class="card"><h2>Результат</h2><p>Правильних: <b>${T.ok}</b> · Неправильних: <b>${Q.length-T.ok}</b> · <b>${p}%</b> · Оцінка: <b>${g}/12</b></p><p>Спроб: ${S.att}</p><button class="b" onclick="T={d:{},ok:0};draw()">Пройти ще раз</button></div>`;
+  $('res').scrollIntoView()}
+
+/* 8 Рефлексія */
+const RF=['Що нового я дізнався/дізналася?','Що виявилося найпростішим?','Що було найскладнішим?','Де я зможу використати словники на практиці?'];
+R[8]=()=>`<h2>Рефлексія</h2><div class="card">${RF.map((q,i)=>`<label><b>${q}</b><textarea id="rf${i}" style="min-height:70px;font-family:inherit">${esc(S.refl['q'+i]||'')}</textarea></label>`).join('')}<label><b>Наскільки впевнено я вмію працювати зі словниками? (1–12): <span id="cv">${S.refl.conf||6}</span></b><input type="range" id="rcf" min="1" max="12" value="${S.refl.conf||6}" oninput="$('cv').textContent=this.value"></label><label><b>Власний коментар</b><textarea id="rcm" style="font-family:inherit">${esc(S.refl.cm||'')}</textarea></label><button class="b" onclick="saveR(this)">Зберегти рефлексію</button></div>`;
+function saveR(b){RF.forEach((q,i)=>S.refl['q'+i]=$('rf'+i).value);S.refl.conf=+$('rcf').value;S.refl.cm=$('rcm').value;S.refl.done=1;save();b.textContent='Збережено ✓'}
+
+/* 9 Звіт */
+function repHtml(){
+  const vis=Object.keys(S.visited).length,cards=Object.keys(S.cards).length,tk=Object.values(S.tasks).filter(t=>t.done).length;
+  const tg=S.bestG||0,pg=tk/10*12,ag=vis/10*12,sg=S.refl.done?S.refl.conf:0;
+  const tot=Math.round(tg*.4+pg*.3+ag*.15+sg*.15);
+  const m=Math.floor(S.t/60);
+  return `<h2>Звіт про роботу</h2><p><b>${esc(S.name||'—')}</b>, ${esc(S.cls||'—')} клас · Дата: ${esc(S.date||'—')} · Час роботи: ${m} хв</p>
+<div class="wrap"><table><tr><th>Показник</th><th>Значення</th></tr>
+<tr><td>Переглянуто розділів</td><td>${vis}/10</td></tr><tr><td>Опрацьовано флешкарток</td><td>${cards}/${FC.length}</td></tr><tr><td>Заповнено практичних завдань</td><td>${tk}/10</td></tr><tr><td>Спроб тестування</td><td>${S.att}</td></tr><tr><td>Найкращий результат тесту</td><td>${S.att?S.best+'% ('+tg+'/12)':'—'}</td></tr><tr><td>Самооцінювання впевненості</td><td>${S.refl.done?S.refl.conf+'/12':'не заповнено'}</td></tr><tr><td>Загальний прогрес</td><td>${vis*10}%</td></tr></table></div>
+<h3>Оцінка (12-бальна): ${tot}</h3><div class="wrap"><table><tr><th>Складова</th><th>Вага</th><th>Бали (0–12)</th></tr><tr><td>Підсумковий тест</td><td>40%</td><td>${tg}</td></tr><tr><td>Практична робота (заповнені завдання)</td><td>30%</td><td>${pg.toFixed(1)}</td></tr><tr><td>Активність (переглянуті розділи)</td><td>15%</td><td>${ag.toFixed(1)}</td></tr><tr><td>Самооцінювання</td><td>15%</td><td>${sg}</td></tr></table></div>
+<p style="font-size:.85rem">Невиконані складові дають 0 балів. Практичні завдання лише рахуються за наявністю відповіді; змістовну якість оцінює вчитель. Дані збережено локально в браузері та автоматично не надсилаються вчителю.</p>`}
+R[9]=()=>`<h2>Звіт</h2><div class="card noprint"><button class="b" onclick="mk()">Сформувати звіт</button><button class="b s" onclick="dlr()">Зберегти звіт у HTML</button><button class="b s" onclick="print()">Друк / Зберегти як PDF</button><button class="b s" onclick="op()">Відкрити збережений звіт</button></div><div class="card" id="rep">${S.rep?S.rep:'<p>Натисніть «Сформувати звіт».</p>'}</div>`;
+function mk(){S.rep=repHtml();save();$('rep').innerHTML=S.rep}
+function op(){if(!S.rep){$('rep').innerHTML='<div class="msg er">Збережених звітів ще немає. Сформуйте звіт.</div>';return}$('rep').innerHTML=S.rep}
+function dlr(){mk();const h=`<!DOCTYPE html><html lang="uk"><head><meta charset="UTF-8"><title>Звіт</title><style>body{font:16px/1.5 Segoe UI,sans-serif;max-width:800px;margin:20px auto;padding:0 12px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}th{background:#ede5fb}</style></head><body>${S.rep}</body></html>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='zvit-slovnyky.html';document.body.appendChild(a);a.click();a.remove()}
+draw();
+</script>
+</body>
+</html>
